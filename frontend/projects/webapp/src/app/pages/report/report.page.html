@@ -28,6 +28,6 @@
     [title]="fileName() ? 'HTML report of ' + fileName() : 'HTML report'"
     [src]="url"
     [class.hidden]="view() === 'loading'"
-    (load)="loaded()"
+    (load)="loaded(frame)"
   ></iframe>
 }
