@@ -108,8 +108,8 @@
   "keyword" : "Publication",
   "category" : "Format",
   "message" : "\"{0}\" value \"{1}\" is not a valid publication.",
-  "cause" : "PubMed ids must be prefixed by \"pubmed:\", DOIs by \"doi:\". Multiple identifiers MUST be separated by \"|\". For example: \"MTD  publication[1]  pubmed:21063943|doi:10.1007/978-1-60761-987-1_6\".",
-  "fix" : "Correct the publication in \"{0}\": give PubMed ids as pubmed:<id> and DOIs as doi:<doi>, and separate several identifiers with \"|\"."
+  "cause" : "Each identifier is <type>:<accession>, with the type pubmed, doi or uri in lower case: a PubMed id (digits only), a DOI name (10.â¦) or an absolute URI. Multiple identifiers MUST be separated by \"|\". For example: \"MTD  publication[1]  pubmed:21063943|doi:10.1007/978-1-60761-987-1_6\".",
+  "fix" : "Correct the publication in \"{0}\": give PubMed ids as pubmed:<id>, DOIs as doi:<doi> and other links as uri:<absolute URI>, with the type in lower case, and separate several identifiers with \"|\"."
 }, {
   "code" : 1015,
   "level" : "Error",
@@ -140,7 +140,7 @@
   "keyword" : "Integer",
   "category" : "Format",
   "message" : "Column \"{0}\" value \"{1}\" is not a valid Integer value.",
-  "cause" : "This is not an Integer. Thousand separators MUST NOT be used in mzTab files. If ratios are included and the denominator is zero, the \"INF\" value MUST be used. If the result leads to calculation errors (for example 0/0), this MUST be reported as \"not a number\" (\"NaN\").",
+  "cause" : "This is not an Integer: whole numbers are written as xs:integer, i.e. digits with an optional sign, e.g. -12. Decimals, exponents, thousand separators, \"INF\" and \"NaN\" are not integers.",
   "fix" : "Replace \"{1}\" in column \"{0}\" with a whole number, written without decimals or thousand separators."
 }, {
   "code" : 1019,
@@ -148,8 +148,8 @@
   "keyword" : "Double",
   "category" : "Format",
   "message" : "Column \"{0}\" value \"{1}\" is not a valid Double value.",
-  "cause" : "In mzTab files the dot (\".\") MUST be used as decimal separator. Thousand separators MUST NOT be used in mzTab files. If ratios are included and the denominator is zero, the \"INF\" value MUST be used. If the result leads to calculation errors (for example 0/0), this MUST be reported as \"not a number\" (\"NaN\").",
-  "fix" : "Replace \"{1}\" in column \"{0}\" with a number that uses a dot as decimal separator and no thousand separators; INF and NaN are also allowed."
+  "cause" : "Numbers MUST be written as xs:decimal: digits with an optional sign and the dot (\".\") as decimal separator, e.g. -12.5. Thousand separators, whitespace and forms that only some programming languages read, e.g. 1.5d, 0x1p3 or Infinity, are not numbers of mzTab-M. \"NaN\" is allowed for a value that could not be calculated (for example 0/0) and \"null\" for no data. Scientific notation and infinity are not supported; \"INF\", \"-INF\" and scientific notation are read with a warning.",
+  "fix" : "Replace \"{1}\" in column \"{0}\" with a decimal number that uses a dot as decimal separator, without thousand separators or exponent, e.g. 0.00125, or with NaN for a value that could not be calculated."
 }, {
   "code" : 1020,
   "level" : "Error",
@@ -398,6 +398,70 @@
   "message" : "\"{0}\" value \"{1}\" joins several references with \"|\"; each of them was read.",
   "cause" : "mzTab-M takes one reference per \"{0}\" line and repeats the line for each further reference, e.g. for the fractions of an assay. jmzTab-m up to 1.0.8 wrote them joined in one line; such files are still read.",
   "fix" : "Write one \"{0}\" line per reference, e.g. MTD assay[1]-ms_run_ref ms_run[1] and MTD assay[1]-ms_run_ref ms_run[2], instead of \"{1}\"."
+}, {
+  "code" : 1052,
+  "level" : "Error",
+  "keyword" : "IntegerBelowMinimum",
+  "category" : "Format",
+  "message" : "Column \"{0}\" value \"{1}\" is less than {2}, the smallest value the column allows.",
+  "cause" : "The column takes integers from a smallest value on: the rank of an SME row counts the identifications as increasing integers from 1, the best ranked identification.",
+  "fix" : "Give {0} a value of at least {2}. For rank, give the best ranked identification rank 1, and tied identifications the same rank."
+}, {
+  "code" : 1053,
+  "level" : "Warn",
+  "keyword" : "OptColumnNameDot",
+  "category" : "Format",
+  "message" : "Optional column \"{0}\" contains \".\", which is not allowed in column names.",
+  "cause" : "Column names MUST only contain the characters 'A'-'Z', 'a'-'z', '0'-'9', '_', '-', '[', ']' and ':'. Some exporters write \".\" in optional column names, so it is a warning for now (HUPO-PSI/mzTab-M#216); a later release may report it as an error.",
+  "fix" : "Rename the column \"{0}\" without \".\", e.g. replace it with \"_\"."
+}, {
+  "code" : 1054,
+  "level" : "Warn",
+  "keyword" : "ColumnOrder",
+  "category" : "Format",
+  "message" : "Column \"{0}\" comes after \"{1}\" in the {2} header, but the column order of mzTab-M puts it before.",
+  "cause" : "The order of the columns of a table MUST follow the order of the specification: first its columns, e.g. SML_ID, SMF_ID_REFS, database_identifier, â¦, then the abundance columns, and opt_ columns at the end; the id_confidence_measure[1-n] columns of the SME table come between ms_level and rank. jmzTab-m reads the columns by their header, so the file is still read, but tools that read the columns by their position may not. Further columns out of order in the same header are not reported.",
+  "fix" : "Move the column \"{0}\", with its cell in every row, before \"{1}\", and check the order of the other columns of the {2} header."
+}, {
+  "code" : 1055,
+  "level" : "Warn",
+  "keyword" : "OptionalColumnNotAtEnd",
+  "category" : "Format",
+  "message" : "The optional column \"{0}\" comes before \"{1}\" in the {2} header; opt_ columns are added at the end of a table.",
+  "cause" : "Additional columns, whose headers start with opt_, are added to the end of a table, after the columns that the specification defines. jmzTab-m reads the columns by their header, so the file is still read, but tools that read the columns by their position may not. Further opt_ columns in the middle of the same header are not reported.",
+  "fix" : "Move \"{0}\" and any other opt_ column of the {2} header, with their cells in every row, after its last column that the specification defines."
+}, {
+  "code" : 1056,
+  "level" : "Warn",
+  "keyword" : "InfinityValue",
+  "category" : "Format",
+  "message" : "Column \"{0}\" value \"{1}\" is infinity, which mzTab-M does not support; it was read as infinity. Further infinite values of this table are not reported.",
+  "cause" : "mzTab-M numbers follow xs:decimal, and \"Scientific notation and infinity is explicitly not supported\". Missing values are \"null\" and values that could not be calculated, e.g. a ratio with a zero denominator, are \"NaN\". Whether readers must reject \"INF\" is still open (HUPO-PSI/mzTab-M#203), so jmzTab-m reads it with this warning; it writes infinity as \"NaN\".",
+  "fix" : "Replace \"{1}\" in column \"{0}\" with NaN if the value could not be calculated, or with null if there is no value."
+}, {
+  "code" : 1057,
+  "level" : "Warn",
+  "keyword" : "ScientificNotation",
+  "category" : "Format",
+  "message" : "Column \"{0}\" value \"{1}\" is written in scientific notation, which mzTab-M does not support; it was read as {2}. Further numbers in scientific notation of this table are not reported.",
+  "cause" : "mzTab-M numbers follow xs:decimal, and \"Scientific notation and infinity is explicitly not supported\". Many programs write small and large numbers with an exponent by default. Whether readers must reject it is still open (HUPO-PSI/mzTab-M#178), so jmzTab-m reads it with this warning; it writes numbers without exponent.",
+  "fix" : "Write \"{2}\" instead of \"{1}\" in column \"{0}\", and write the other numbers of the file without exponent, e.g. with BigDecimal.toPlainString() in Java."
+}, {
+  "code" : 1058,
+  "level" : "Warn",
+  "keyword" : "MTDDefineLabelCase",
+  "category" : "Format",
+  "message" : "The metadata key \"{0}\" is written \"{1}\" in the specification; the line was read with that key.",
+  "cause" : "The specification writes all metadata keys in lower case, except for the \"mzTab\" of mzTab-version, mzTab-ID and mzTab-profile and the \"ID\" of mzTab-ID. mzTab-M 2.0 has no rule on the case of keys, so a key in another case is read, but other tools may not recognize it. mzTab-M 2.1 makes field names case-sensitive.",
+  "fix" : "Write \"{1}\" instead of \"{0}\"."
+}, {
+  "code" : 1059,
+  "level" : "Warn",
+  "keyword" : "ColunitQuantificationColumnWarn",
+  "category" : "Format",
+  "message" : "\"{0}\" defines a unit for the quantification column \"{1}\".",
+  "cause" : "colunit-small_molecule is not for quantification columns, e.g. abundance_assay[1-n]: the unit of the small molecule quantification values is set by small_molecule-quantification_unit (mzTab-M 2.1 field reference of colunit-small_molecule).",
+  "fix" : "Remove the \"{0}\" line for \"{1}\" and give the unit of the quantification values in small_molecule-quantification_unit."
 }, {
   "code" : 2000,
   "level" : "Error",
@@ -688,12 +752,12 @@
   "fix" : "Correct the header of the \"{0}\" section ({1}): check each column name and that the columns are separated by tabs."
 }, {
   "code" : 2036,
-  "level" : "Info",
+  "level" : "Error",
   "keyword" : "NoSmallMoleculeSummarySection",
   "category" : "Logical",
-  "message" : "The mzTab file must contain a small molecule summary section.",
-  "cause" : "An mzTab file must contain at least one small molecule summary section.",
-  "fix" : "Add a small molecule summary section (an SMH header line and SML rows) to the file."
+  "message" : "The file declares mzTab-M {0}, which requires a small molecule summary (SML) section, but the file has none.",
+  "cause" : "mzTab-M 2.0 requires one metadata (MTD) and one small molecule summary (SML) section in every file. Files without an SML section came with the profiles of mzTab-M 2.1.",
+  "fix" : "Add a small molecule summary section (an SMH header line and SML rows) to the file, or, if the file follows mzTab-M 2.1, declare mzTab-version 2.1.0-M and validate it with jmzTab-m 2.1 or later."
 }, {
   "code" : 2037,
   "level" : "Info",
@@ -755,9 +819,9 @@
   "level" : "Error",
   "keyword" : "NoDatabaseMustHaveNullPrefix",
   "category" : "Logical",
-  "message" : "\"The prefix for database[{0}] with name \"no database\" must be \"null\" but it was \"{1}\".",
-  "cause" : "The prefix used in the \"identifier\" column of data tables. For the \"no database\" case \"null\" must be used.",
-  "fix" : "Set the prefix of database[{0}] to null; it is currently \"{1}\"."
+  "message" : "database[{0}] with name \"no database\" has the value \"{1}\" for \"{2}\", which must be \"null\".",
+  "cause" : "For the \"no database\" case, \"null\" must be used as the database[1-n]-prefix, the prefix used in the \"identifier\" column of data tables, and \"null\" must be reported as the database[1-n]-uri.",
+  "fix" : "Set \"{2}\" to null; it is currently \"{1}\"."
 }, {
   "code" : 2045,
   "level" : "Error",
@@ -1134,6 +1198,70 @@
   "message" : "The reliability of SML {0} is \"null\".",
   "cause" : "The reliability column may hold \"null\", but the specification also says that the reliability MUST be reported, as an integer from 1 to 4 for the default scheme. A \"null\" therefore leaves out information that is expected (HUPO-PSI/mzTab-M#206).",
   "fix" : "Report the identification reliability of SML {0}: an integer from 1 to 4 for the default scheme, or a value of the scheme given in small_molecule-identification_reliability."
+}, {
+  "code" : 2093,
+  "level" : "Error",
+  "keyword" : "DuplicateRowId",
+  "category" : "Logical",
+  "message" : "{0} \"{1}\" is already used by the row in line {2}.",
+  "cause" : "SML_ID, SMF_ID and SME_ID are each defined as a within file unique identifier of the row: no two rows of the same table may have the same identifier, or SMF_ID_REFS and SME_ID_REFS could not tell them apart.",
+  "fix" : "Give one of the two rows a {0} that no other row of the table has, and update the references to it in SMF_ID_REFS or SME_ID_REFS."
+}, {
+  "code" : 2094,
+  "level" : "Info",
+  "keyword" : "NegativeCharge",
+  "category" : "Logical",
+  "message" : "The charge \"{0}\" is negative. Later rows of the {1} table with a negative charge are not reported.",
+  "cause" : "The charge of SMF and SME rows is given \"using positive integers both for positive and negative polarity modes\". There is no MUST, and several exporters as well as example files of the specification write negative charges in negative mode, so this is only reported as an info until the specification settles the sign.",
+  "fix" : "Write the absolute value of the charge, e.g. 1 instead of -1. The polarity is given by ms_run[1-n]-scan_polarity and by the adduct, e.g. [M-H]1-."
+}, {
+  "code" : 2095,
+  "level" : "Error",
+  "keyword" : "AmbiguityCodeRequired",
+  "category" : "Logical",
+  "message" : "SMF row \"{0}\" has {1} SME_ID_REFS values, but its SME_ID_REF_ambiguity_code is \"{2}\". With several values, the code MUST be 1, 2 or 3.",
+  "cause" : "If several values are given under SME_ID_REFS, SME_ID_REF_ambiguity_code MUST say how they relate: 1 = ambiguous identification, 2 = only different evidence streams for the same molecule with no ambiguity, 3 = both ambiguous identification and multiple evidence streams.",
+  "fix" : "Set SME_ID_REF_ambiguity_code of SMF row \"{0}\" to 1, 2 or 3."
+}, {
+  "code" : 2096,
+  "level" : "Error",
+  "keyword" : "AmbiguityCodeSingleRef",
+  "category" : "Logical",
+  "message" : "SMF row \"{0}\" has one SME_ID_REFS value, but reports SME_ID_REF_ambiguity_code \"{1}\". With no or one value, the code MUST be null.",
+  "cause" : "SME_ID_REF_ambiguity_code says how several SME_ID_REFS values relate to each other. If there are no or one value under SME_ID_REFS, it MUST be reported as null.",
+  "fix" : "Set SME_ID_REF_ambiguity_code to null in SMF row \"{0}\", or add the other SME_ID_REFS values of that row."
+}, {
+  "code" : 2097,
+  "level" : "Error",
+  "keyword" : "SmeNotReferenced",
+  "category" : "Logical",
+  "message" : "SME row \"{0}\" is not referenced by any SMF row. In the profile M+F+E, every SME row MUST be referenced by at least one SMF row via SME_ID_REFS.",
+  "cause" : "Without a small molecule summary (SML) section, the SME_ID_REFS of the features are the only link from the evidence to the quantified features, so evidence that no feature references is lost.",
+  "fix" : "Add {0} to the SME_ID_REFS of the SMF rows that SME row \"{0}\" is evidence for, or remove SME row \"{0}\"."
+}, {
+  "code" : 2099,
+  "level" : "Error",
+  "keyword" : "UndeclaredDatabasePrefix",
+  "category" : "Logical",
+  "message" : "Column \"{0}\" value \"{1}\" starts with the prefix \"{2}\", which no database[1-n]-prefix declares. Declared prefixes: {3}. Later values of the column with the same prefix are not reported.",
+  "cause" : "The database_identifier of the small molecule evidence section uses the prefix of the database it comes from, as declared by database[1-n]-prefix; an identification that cannot be reported for a database MUST be written as the database prefix followed by null, e.g. CID:null.",
+  "fix" : "Declare the database with the prefix \"{2}\" in the metadata section (database[n], database[n]-prefix, database[n]-version and database[n]-uri), or write \"{1}\" with a declared prefix."
+}, {
+  "code" : 2100,
+  "level" : "Warn",
+  "keyword" : "MsRunFormatPairing",
+  "category" : "Logical",
+  "message" : "\"{0}\" is defined, but \"{1}\" is not.",
+  "cause" : "If ms_run[1-n]-format is present, ms_run[1-n]-id_format SHOULD also be present, and the reverse: the format of the file tells how to read the spectra references in its id format.",
+  "fix" : "Add \"{1}\" to the metadata section as a parameter in the form [CV label, accession, name, value], e.g. [MS, MS:1000584, mzML format, ] with [MS, MS:1000530, mzML unique identifier, ]."
+}, {
+  "code" : 2101,
+  "level" : "Error",
+  "keyword" : "ColunitQuantificationColumn",
+  "category" : "Logical",
+  "message" : "\"{0}\" defines a unit for the quantification column \"{1}\"; the unit of the quantification values is set by {2}.",
+  "cause" : "A colunit line MUST NOT be used to define a unit for quantification columns, e.g. abundance_assay[1-n] (mzTab-M 2.0: colunit-small_molecule and colunit-small_molecule_feature; mzTab-M 2.1: colunit-small_molecule_feature). The unit of the quantification values MUST be set in small_molecule-quantification_unit or small_molecule_feature-quantification_unit.",
+  "fix" : "Remove the \"{0}\" line for \"{1}\" and give the unit of the quantification values in {2}."
 }, {
   "code" : 3000,
   "level" : "Warn",

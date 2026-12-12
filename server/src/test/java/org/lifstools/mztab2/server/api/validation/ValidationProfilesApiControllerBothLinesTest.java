@@ -63,6 +63,6 @@ class ValidationProfilesApiControllerBothLinesTest {
         mvc.perform(get("/rest/v2/validation-profiles").queryParam("mzTabVersion", v)).andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(1))
             .andExpect(jsonPath("$[0].id").value("mztab-m-2.1-default"))
-            .andExpect(jsonPath("$[0].version").value("1.0.0"));
+            .andExpect(jsonPath("$[0].version").value("1.1.0"));
     }
 }
