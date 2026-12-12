@@ -405,9 +405,8 @@
             "$ref" : "#/components/schemas/Parameter_2_1"
           },
           "prefix" : {
-            "default" : "null",
-            "description" : "The database prefix.",
-            "type" : "string"
+            "description" : "The database prefix, or null for the “no database” case.",
+            "type" : [ "string", "null" ]
           },
           "uri" : {
             "description" : "The URI to the online database.",
@@ -690,7 +689,7 @@
             } ]
           }
         },
-        "required" : [ "name", "value" ],
+        "required" : [ "name" ],
         "type" : "object",
         "x-mztab-example" : "[MS, MS:1000031, instrument model, [MS, MS:1000449, LTQ Orbitrap,]]\n[,,A user parameter, The value]\n"
       },
@@ -3453,14 +3452,14 @@
         "x-mztab-serialize-by-id" : "true"
       },
       "StudyVariableGroup_2_1" : {
-        "description" : "Specification of study_variable_group.\n(empty) name/parameter: A parameter defining the group to which study variables belong. This allows grouping of related study variables that belong to the same experimental design factor in multi-factorial designs. The parameter can be either a CV Parameter (e.g., [OBI, OBI:0001667, organism development stage, ]) or a user-defined parameter (e.g., [,,sex,]). For software that does not capture study variables, a single study_variable_group MUST be reported, linking to the single study variable, and MUST have the identifier \"undefined\". Added in mzTab-M 2.1.\ndescription: A textual description of the study variable group.\ntype: The statistical type of the group variable, which determines how the values should be interpreted in a statistical analysis context. The type MUST be a term from the STATO ontology, and SHOULD be one of [STATO, STATO:0000252, categorical variable], [STATO, STATO:0000228, ordinal variable], or [STATO, STATO:0000251, continuous variable].\ndatatype: The datatype of the group variable, used to disambiguate how the associated values are encoded and parsed. Optional, but producers SHOULD provide it to simplify interpretation by downstream consumers. Supported values are xsd:string, xsd:integer, xsd:decimal, xsd:boolean, xsd:date, xsd:time, xsd:dateTime, xsd:anyURI, and Parameter (mzTab-M 2.1). For the datatype Parameter, the names of the study variables of the group are parameters, e.g. [NCIT, NCIT:C20197, Male, ]. Date, time and dateTime values MUST be encoded in ISO 8601 format.\nunit: An optional parameter specifying the unit of the study variable group (e.g., day, hour, concentration, etc.).\nstudy_variable_refs: Bar-separated references to the study variables that belong to this group. Every group MUST reference at least one study variable, and every study variable MUST be referenced by exactly one group when study variable groups are defined.\n",
+        "description" : "Specification of study_variable_group.\n(empty) name/parameter: A parameter defining the group to which study variables belong. This allows grouping of related study variables that belong to the same experimental design factor in multi-factorial designs. The parameter can be either a CV Parameter (e.g., [OBI, OBI:0001667, organism development stage, ]) or a user-defined parameter (e.g., [,,sex,]). For software that does not capture study variables, a single study_variable_group MUST be reported, linking to the single study variable, and MUST have the identifier \"undefined\". Added in mzTab-M 2.1.\ndescription: An optional textual description of the study variable group.\ntype: The optional statistical type of the group variable, which determines how the values should be interpreted in a statistical analysis context. The CV mapping of mzTab-M 2.1 lists [STATO, STATO:0000252, categorical variable], [STATO, STATO:0000228, ordinal variable] and [STATO, STATO:0000251, continuous variable] for it (MAY).\ndatatype: The datatype of the group variable, used to disambiguate how the associated values are encoded and parsed. Optional, but producers SHOULD provide it to simplify interpretation by downstream consumers. Supported values are xsd:string, xsd:integer, xsd:decimal, xsd:boolean, xsd:date, xsd:time, xsd:dateTime, xsd:anyURI, and Parameter (mzTab-M 2.1). For the datatype Parameter, the names of the study variables of the group are parameters, e.g. [NCIT, NCIT:C20197, Male, ]. Date, time and dateTime values MUST be encoded in ISO 8601 format.\nunit: An optional parameter specifying the unit of the study variable group (e.g., day, hour, concentration, etc.).\nstudy_variable_refs: Bar-separated references to the study variables that belong to this group. Every group MUST reference at least one study variable, and every study variable MUST be referenced by exactly one group when study variable groups are defined.\n",
         "properties" : {
           "datatype" : {
             "description" : "The datatype of the group variable, used to disambiguate how the associated values are encoded and parsed in mzTab-M files and how they could be handled in programming languages. Optional, but producers of mzTab-M 2.1.0 SHOULD provide a value to simplify interpretation by downstream consumers. Supported values are xsd:string, xsd:integer, xsd:decimal, xsd:boolean, xsd:date, xsd:time, xsd:dateTime, xsd:anyURI, and Parameter (mzTab-M 2.1). For the datatype Parameter, the names of the study variables of the group are parameters, e.g. [NCIT, NCIT:C20197, Male, ]. Date, time and dateTime values MUST be encoded in ISO 8601 format.\n",
             "type" : "string"
           },
           "description" : {
-            "description" : "A textual description of the study variable group.",
+            "description" : "An optional textual description of the study variable group.",
             "type" : "string"
           },
           "id" : {
@@ -3483,14 +3482,14 @@
           },
           "type" : {
             "$ref" : "#/components/schemas/Parameter_2_1",
-            "description" : "The statistical type of the group variable, which determines how the values should be interpreted in a statistical analysis context. The type MUST be a term from the STATO ontology, and SHOULD be one of the examples below.\n[STATO, STATO:0000252, categorical variable] is a variable that can only assume a finite number of values without inherent ordering.\n[STATO, STATO:0000228, ordinal variable] is an ordered variable where the sequence matters but intervals between levels are undefined. These values represent categories with a defined sequence or ranking.\n[STATO, STATO:0000251, continuous variable] is a variable that can take any value within a range on a continuous scale.\n"
+            "description" : "The optional statistical type of the group variable, which determines how the values should be interpreted in a statistical analysis context. The CV mapping of mzTab-M 2.1 lists the STATO terms below for it (MAY); jmzTab-m reports a type that is not a STATO term as a warning.\n[STATO, STATO:0000252, categorical variable] is a variable that can only assume a finite number of values without inherent ordering.\n[STATO, STATO:0000228, ordinal variable] is an ordered variable where the sequence matters but intervals between levels are undefined. These values represent categories with a defined sequence or ranking.\n[STATO, STATO:0000251, continuous variable] is a variable that can take any value within a range on a continuous scale.\n"
           },
           "unit" : {
             "$ref" : "#/components/schemas/Parameter_2_1",
             "description" : "An optional parameter specifying the unit of the study variable group (e.g., day, hour, concentration, etc.)."
           }
         },
-        "required" : [ "description", "id", "name" ],
+        "required" : [ "id", "name" ],
         "type" : "object",
         "x-mztab-example" : "MTD\tstudy_variable_group[1]\t[PATO, PATO:0000383, sex, ]\nMTD\tstudy_variable_group[1]-description\tSex of the individual\nMTD\tstudy_variable_group[1]-type\t[STATO, STATO:0000252, categorical variable, ]\nMTD\tstudy_variable_group[1]-datatype\txsd:string\nMTD\tstudy_variable_group[1]-study_variable_refs\tstudy_variable[1]| study_variable[2]\nMTD\tstudy_variable_group[2]\t[PATO, PATO:0000384, timepoint, ]\nMTD\tstudy_variable_group[2]-description\tTime after treatment\nMTD\tstudy_variable_group[2]-type\t[STATO, STATO:0000228, ordinal variable, ]\nMTD\tstudy_variable_group[2]-datatype\txsd:integer\nMTD\tstudy_variable_group[2]-unit\t[UO, UO:0000033, day, ]\nMTD\tstudy_variable_group[2]-study_variable_refs\tstudy_variable[3]| study_variable[4]| study_variable[5]\nMTD\tstudy_variable[1]\tFemale\nMTD\tstudy_variable[1]-assay_refs\tassay[1]| assay[2]| assay[3]\nMTD\tstudy_variable[2]\tMale\nMTD\tstudy_variable[2]-assay_refs\tassay[4]| assay[5]| assay[6]\n",
         "x-mztab-serialize-by-id" : "true"
