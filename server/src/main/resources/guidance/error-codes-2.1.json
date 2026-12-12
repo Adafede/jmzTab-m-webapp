@@ -1263,6 +1263,14 @@
   "cause" : "A colunit line MUST NOT be used to define a unit for quantification columns, e.g. abundance_assay[1-n] (mzTab-M 2.0: colunit-small_molecule and colunit-small_molecule_feature; mzTab-M 2.1: colunit-small_molecule_feature). The unit of the quantification values MUST be set in small_molecule-quantification_unit or small_molecule_feature-quantification_unit.",
   "fix" : "Remove the \"{0}\" line for \"{1}\" and give the unit of the quantification values in {2}."
 }, {
+  "code" : 2102,
+  "level" : "Error",
+  "keyword" : "RelatedSpectrumUsiInvalid",
+  "category" : "Logical",
+  "message" : "Column \"{0}\" value \"{1}\" is not a valid USI. Later invalid values of the column are not reported.",
+  "cause" : "The optional SME column named after the PSI-MS term \"related spectrum USI\" (MS:1003260) references the matched library spectrum. Its value MUST be a valid Universal Spectrum Identifier of the form mzspec:<collection>:<msRun>:<indexType>:<indexNumber>, optionally followed by :<interpretation>, where <indexType> is scan, index, nativeId, trace or accession, or \"null\" for rows without a library match (mzTab-M 2.1).",
+  "fix" : "Change \"{1}\" in column \"{0}\" to the USI of the library spectrum, for example mzspec:GNPS:GNPS-LIBRARY:accession:CCMSLIB00012558659, or to null if the row has no library match."
+}, {
   "code" : 3000,
   "level" : "Warn",
   "keyword" : "Species",
