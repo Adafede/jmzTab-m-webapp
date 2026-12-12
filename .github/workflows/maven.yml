@@ -35,10 +35,14 @@ jobs:
       uses: whelk-io/maven-settings-xml-action@v22
       with:
         servers: '[{ "id": "lifstools-jfrog", "username": "${env.ARTIFACTORY_USERNAME_REF}", "password": "${env.ARTIFACTORY_TOKEN_REF}" }]'        
-    # Pull requests and pushes to the integration branch only build and test;
+    # Pull requests, pushes to the integration branch and manual runs on other branches only build and test
+    # (the jmzTab-m snapshot sync runs this workflow on its branch, whose pushes start no workflow);
     # images are published from master (and by manual dispatch on the integration branch).
     - name: Build and test with Maven
-      if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/master')
+      if: >-
+        github.event_name == 'pull_request'
+        || (github.event_name == 'push' && github.ref != 'refs/heads/master')
+        || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/master' && github.ref != 'refs/heads/feat/validator-spa')
       env:
         USERNAME: ${{ github.actor }}
         PASSWORD: ${{ secrets.GITHUB_TOKEN }}

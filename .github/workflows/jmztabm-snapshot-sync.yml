@@ -1,0 +1,151 @@
+# Keeps the webapp's copies of jmzTab-m 2.1 files in step with the newest jmzTab-m 2.1.0-SNAPSHOT.
+#
+# CI builds the 2.1 engine against the newest snapshot, so a snapshot that changes the error codes,
+# the mzTab-M schema or the bundled CV mapping fails the copy tests on master and on every pull request.
+# This workflow runs scripts/sync-jmztabm-snapshot.sh and, when it changes files, pushes them to the
+# branch chore/jmztabm-2.1-snapshot-auto and opens (or updates) a pull request from it.
+#
+# - With an open sync pull request, the run continues on its branch: it merges master and adds a commit,
+#   so commits pushed to the branch by hand (e.g. a teaching file fix) are kept. Without one, the branch
+#   starts again from master.
+# - A push by this workflow's GITHUB_TOKEN does not start other workflows, so it runs "Java CI with Maven"
+#   on the branch with a workflow_dispatch; its checks show on the pull request's head commit.
+# - Changes the script cannot make show up as failing checks there: the shared CvMapping.xsd copy,
+#   teaching files that now get warnings, tests that name a message. Fix them on the branch.
+name: Sync with the jmzTab-m 2.1 snapshot
+
+on:
+  schedule:
+    # every three hours; jmzTab-m publishes several snapshots on a busy day
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: jmztabm-snapshot-sync
+  cancel-in-progress: false
+
+env:
+  BRANCH: chore/jmztabm-2.1-snapshot-auto
+  LINE: '2.1'
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        lfs: 'true'
+    - name: Set up JDK 25
+      uses: actions/setup-java@v6
+      with:
+        java-version: '25'
+        distribution: 'temurin'
+    - name: Setup Maven settings.xml
+      uses: whelk-io/maven-settings-xml-action@v22
+      with:
+        servers: '[{ "id": "lifstools-jfrog", "username": "${env.ARTIFACTORY_USERNAME_REF}", "password": "${env.ARTIFACTORY_TOKEN_REF}" }]'
+    - name: Start from the open sync pull request, or from master
+      id: start
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        pr=$(gh pr list --head "$BRANCH" --base master --state open --json number --jq '.[0].number // empty')
+        echo "pr=$pr" >> "$GITHUB_OUTPUT"
+        if [ -n "$pr" ]; then
+          git switch -C "$BRANCH" "origin/$BRANCH"
+          if ! git merge --no-edit origin/master; then
+            git merge --abort
+            gh pr comment "$pr" --body "The scheduled sync could not merge master into \`$BRANCH\` (conflict). Merge master into the branch by hand; the next run continues from there."
+            exit 1
+          fi
+        else
+          git switch -C "$BRANCH" origin/master
+        fi
+    - name: Update the copies from the newest jmzTab-m snapshot
+      env:
+        USERNAME: ${{ github.actor }}
+        PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      run: scripts/sync-jmztabm-snapshot.sh "$LINE"
+    - name: Look for changes
+      id: changes
+      run: |
+        meta=$(ls ~/.m2/repository/org/lifs-tools/jmztabm-validation/"$LINE".0-SNAPSHOT/maven-metadata-*.xml | head -n 1)
+        stamp=$(grep -m1 -o '<timestamp>[^<]*' "$meta" | cut -d'>' -f2)
+        build=$(grep -m1 -o '<buildNumber>[^<]*' "$meta" | cut -d'>' -f2)
+        [[ "$stamp" =~ ^[0-9]{8}\.[0-9]{6}$ && "$build" =~ ^[0-9]+$ ]] || { echo "Unexpected snapshot metadata in $meta" >&2; exit 1; }
+        echo "snapshot=$LINE.0-$stamp-$build" >> "$GITHUB_OUTPUT"
+        echo "build=$build" >> "$GITHUB_OUTPUT"
+        if [ -n "$(git status --porcelain -- server/src/main/resources frontend/openapi)" ]; then
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+          echo "The copies match jmzTab-m $LINE.0-$stamp-$build."
+        fi
+    # A sync pull request whose changes reached master some other way has nothing left to merge.
+    - name: Close a sync pull request that master has caught up with
+      if: steps.changes.outputs.changed == 'false' && steps.start.outputs.pr != ''
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        PR: ${{ steps.start.outputs.pr }}
+        SNAPSHOT: ${{ steps.changes.outputs.snapshot }}
+      run: |
+        if git diff --quiet origin/master HEAD; then
+          gh pr close "$PR" --delete-branch --comment "master already has these changes (jmzTab-m $SNAPSHOT), so this sync is no longer needed."
+        fi
+    - name: Commit and push
+      if: steps.changes.outputs.changed == 'true'
+      env:
+        PR: ${{ steps.start.outputs.pr }}
+        SNAPSHOT: ${{ steps.changes.outputs.snapshot }}
+      run: |
+        git add -A -- server/src/main/resources frontend/openapi
+        git commit -m "Sync with jmzTab-m $SNAPSHOT" -m "Written by scripts/sync-jmztabm-snapshot.sh in the workflow \"Sync with the jmzTab-m 2.1 snapshot\"."
+        if [ -n "$PR" ]; then
+          git push origin "$BRANCH"
+        else
+          # no open pull request: the branch is left over from a merged or closed one
+          git push --force origin "$BRANCH"
+        fi
+    - name: Open the pull request, or note the new snapshot on it
+      if: steps.changes.outputs.changed == 'true'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        PR: ${{ steps.start.outputs.pr }}
+        SNAPSHOT: ${{ steps.changes.outputs.snapshot }}
+      run: |
+        files=$(git diff --stat origin/master...HEAD -- server/src/main/resources frontend/openapi)
+        if [ -z "$PR" ]; then
+          {
+            echo "The webapp's copies of jmzTab-m $LINE files, brought up to date with \`$SNAPSHOT\` by \`scripts/sync-jmztabm-snapshot.sh\`."
+            echo
+            echo '```'
+            echo "$files"
+            echo '```'
+            echo
+            echo "Checks run with a workflow_dispatch of \"Java CI with Maven\" on this branch. If they fail, the snapshot changed something the script does not update; fix it on this branch, and later scheduled runs keep those commits:"
+            echo
+            echo "- \`TutorialExamplesTwoOneTest\`: a teaching file in \`server/src/main/resources/tutorial/\` now gets a warning;"
+            echo "- \`WebappCopiesTest.webappXsdCopyMatchesJar\`: the CV mapping XSD changed; its copy is shared with the 2.0 engine;"
+            echo "- other tests or e2e tests that name a message, a code or a schema field."
+            echo
+            echo "A new catalog version of \`mztab-m-$LINE-default\` (a changed bundled CV mapping) becomes the default rules for $LINE files: add a line on it to the release notes."
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --base master --head "$BRANCH" --title "Sync with the jmzTab-m $LINE snapshot" --body-file "$RUNNER_TEMP/body.md"
+        else
+          gh pr comment "$PR" --body "Updated to jmzTab-m \`$SNAPSHOT\`:"$'\n\n```\n'"$files"$'\n```'
+        fi
+    - name: Run the checks on the branch
+      if: steps.changes.outputs.changed == 'true'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: gh workflow run maven.yml --ref "$BRANCH"

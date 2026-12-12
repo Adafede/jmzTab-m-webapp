@@ -135,6 +135,16 @@ The LIFS project publishes its images from GitHub Actions (`.github/workflows/ma
 - a push to `master` publishes all three with the version and `latest`; a release version (without `-SNAPSHOT`) leaves out the 2.1 engine, as a release does, and is first checked with `./mvnw -B -Prelease -DskipSnapshotEngines -DskipTests validate`: if any dependency is still a SNAPSHOT, nothing is pushed;
 - a manual run ("Run workflow") on the integration branch `feat/validator-spa` publishes all three with the version only (e.g. `2.0.0-SNAPSHOT`), never `latest`.
 
+A manual run on any other branch only builds and tests it.
+
+### Keeping up with the jmzTab-m 2.1 snapshot
+
+The webapp keeps copies of files of the jmzTab-m each engine runs, and the engine's tests compare them byte for byte: the error codes (`server/src/main/resources/guidance/error-codes-<line>.json`), the mzTab-M OpenAPI description (`mztab-schemas/<line>.yml`, embedded in `frontend/openapi/mztab-m-api.json`) and the default CV mapping (the latest version of `validation-profiles/mztab-m-<line>-default/`). The 2.1 engine is built against the newest jmzTab-m 2.1.0-SNAPSHOT, so a snapshot that changes one of them fails the build until the copies follow.
+
+`scripts/sync-jmztabm-snapshot.sh [line]` brings them up to date: it runs the copy tests with `-Derrorcodes.update=true -Dcopies.update=true -Dcatalog.update=true` and `OpenApiSpecExportTest` with `-Dopenapi.update=true`. A changed CV mapping becomes a new catalog version (the next minor version, e.g. 1.2.0 after 1.1.0) with its entry in `index.json`; catalog versions already published are never rewritten. The script only rewrites files; run `./mvnw verify` afterwards. It does not change the CV mapping XSD copy (`schema/CvMapping.xsd`, shared by both engines), teaching files that now get warnings, or tests that name a message; those show up as test failures.
+
+The workflow "Sync with the jmzTab-m 2.1 snapshot" (`.github/workflows/jmztabm-snapshot-sync.yml`) runs the script every three hours and on demand ("Run workflow"). When files change, it pushes them to `chore/jmztabm-2.1-snapshot-auto` and opens a pull request, or adds a commit to the open one (keeping commits pushed to the branch by hand), and runs "Java CI with Maven" on the branch, whose checks show on the pull request. It closes the pull request when master already has its changes.
+
 ## Releases
 
 A release depends only on released artifacts. The `release` profile runs the Maven Enforcer rule `requireReleaseDeps` on every module: a SNAPSHOT dependency, jmzTab-m included, fails the build. The modules of this build (`org.lifs-tools:mztab-validator-*`) are exempt; they are released together.
