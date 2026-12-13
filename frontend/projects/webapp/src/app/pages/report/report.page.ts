@@ -102,9 +102,12 @@ export class ReportPage {
       .subscribe();
   }
 
-  /** The iframe's load event; the initial about:blank load (no src yet) does not end the loading state. */
-  protected loaded(): void {
-    if (this.src() === null || this.destroyed) return;
+  /**
+   * The iframe's load event. Browsers fire one for the initial about:blank document as soon as the frame is inserted,
+   * before its src is set; that one does not end the loading state, only the load of the report does.
+   */
+  protected loaded(frame: HTMLIFrameElement): void {
+    if (!frame.getAttribute('src') || this.destroyed) return;
     this.view.set('ready');
   }
 

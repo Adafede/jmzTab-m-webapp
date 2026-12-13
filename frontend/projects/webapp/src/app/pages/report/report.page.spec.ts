@@ -120,6 +120,21 @@ describe('ReportPage', () => {
     expect(el().textContent).not.toContain('Building the report');
   });
 
+  it('ignoresTheLoadOfTheBlankDocumentAtInsertion', async () => {
+    // Browsers fire a load event for the frame's initial about:blank document when it is inserted, before its src is set.
+    await loadReport();
+    const f = frame()!;
+    const src = f.getAttribute('src')!;
+    f.removeAttribute('src');
+    f.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+    expect(el().textContent).toContain('Building the report');
+    f.setAttribute('src', src);
+    f.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+    expect(el().textContent).not.toContain('Building the report');
+  });
+
   it('titlesTheFrameWithoutAFileNameAsPlainHtmlReport', async () => {
     http.expectOne((r) => r.url.endsWith('/validations/abc')).flush('x', { status: 500, statusText: 'x' });
     http.expectOne(REPORT).flush(new Blob(['<html></html>']));
