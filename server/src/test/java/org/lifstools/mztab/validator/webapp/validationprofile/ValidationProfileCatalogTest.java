@@ -45,7 +45,7 @@ class ValidationProfileCatalogTest {
         assertEquals("mztab-m-2.0-default", latest.get(0).id());
         assertEquals("1.1.0", latest.get(0).version());
         assertEquals("mztab-m-2.1-default", latest.get(1).id());
-        assertEquals("1.1.0", latest.get(1).version());
+        assertEquals(CatalogVersionFiles.latestVersion("mztab-m-2.1-default"), latest.get(1).version());
         assertEquals(List.of("2.1.0-M"), latest.get(1).mzTabVersions());
         assertEquals("1.0.0", catalog().find("mztab-m-2.0-default", "1.0.0").orElseThrow().version());
     }
@@ -95,7 +95,8 @@ class ValidationProfileCatalogTest {
         assertEquals("mztab-m-2.0-default", c.defaultFor("2.0").orElseThrow().id());
         assertTrue(c.defaultFor("2.1").isEmpty());
         assertEquals("1.1.0", catalog().defaultFor("2.0").orElseThrow().version());
-        assertEquals("1.1.0", catalog().defaultFor("2.1").orElseThrow().version());
+        assertEquals(CatalogVersionFiles.latestVersion("mztab-m-2.1-default"),
+            catalog().defaultFor("2.1").orElseThrow().version());
     }
 
     @Test

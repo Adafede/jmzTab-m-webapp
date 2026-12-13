@@ -25,6 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.lifstools.mztab.validator.webapp.Application;
+import org.lifstools.mztab.validator.webapp.validationprofile.CatalogVersionFiles;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -63,6 +64,6 @@ class ValidationProfilesApiControllerBothLinesTest {
         mvc.perform(get("/rest/v2/validation-profiles").queryParam("mzTabVersion", v)).andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(1))
             .andExpect(jsonPath("$[0].id").value("mztab-m-2.1-default"))
-            .andExpect(jsonPath("$[0].version").value("1.1.0"));
+            .andExpect(jsonPath("$[0].version").value(CatalogVersionFiles.latestVersion("mztab-m-2.1-default")));
     }
 }

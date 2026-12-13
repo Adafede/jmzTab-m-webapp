@@ -100,6 +100,9 @@
         <frontend.skip>false</frontend.skip>
         <openapi.update>false</openapi.update>
         <errorcodes.update>false</errorcodes.update>
+        <!-- WebappCopiesTest and CatalogCopyTest of an engine rewrite the webapp's copies of its jmzTab-m files -->
+        <copies.update>false</copies.update>
+        <catalog.update>false</catalog.update>
         <app.name>mztabvalidator</app.name>
         <contextPath>/${app.name}</contextPath>
         <ga.id></ga.id>

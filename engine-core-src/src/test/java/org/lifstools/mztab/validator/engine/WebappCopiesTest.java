@@ -31,7 +31,9 @@ import org.junit.jupiter.api.Test;
  * and the OpenAPI description of the mzTab-M model it publishes for this
  * line. They must stay byte for byte the files of the jmzTab-m the engine
  * runs. The webapp module is found through the surefire property
- * {@value #WEBAPP_DIR}.
+ * {@value #WEBAPP_DIR}. With {@code -Dcopies.update=true} the copy of this
+ * line's OpenAPI description is rewritten instead; the XSD copy is shared by
+ * both engine lines and is never rewritten.
  */
 class WebappCopiesTest {
 
@@ -39,15 +41,15 @@ class WebappCopiesTest {
 
     @Test
     void webappXsdCopyMatchesJar() throws IOException {
-        assertSameAsJar("src/main/resources/schema/CvMapping.xsd", "/schema/CvMapping.xsd");
+        assertSameAsJar("src/main/resources/schema/CvMapping.xsd", "/schema/CvMapping.xsd", false);
     }
 
     @Test
     void webappSchemaCopyMatchesJar() throws IOException {
-        assertSameAsJar("src/main/resources/mztab-schemas/" + line() + ".yml", "/mzTab_m_openapi.yml");
+        assertSameAsJar("src/main/resources/mztab-schemas/" + line() + ".yml", "/mzTab_m_openapi.yml", true);
     }
 
-    private static void assertSameAsJar(String copy, String resource) throws IOException {
+    private static void assertSameAsJar(String copy, String resource, boolean updatable) throws IOException {
         String dir = System.getProperty(WEBAPP_DIR);
         assertNotNull(dir, "The surefire property " + WEBAPP_DIR + " (the webapp module directory) is not set");
         Path file = Path.of(dir).resolve(copy).normalize();
@@ -57,6 +59,11 @@ class WebappCopiesTest {
         }
         try (InputStream in = WebappCopiesTest.class.getResourceAsStream(resource)) {
             expected = in.readAllBytes();
+        }
+        if (updatable && Boolean.parseBoolean(System.getProperty("copies.update"))) {
+            Files.createDirectories(file.getParent());
+            Files.write(file, expected);
+            return;
         }
         String update = "Update " + file + " with " + resource + " of the jmzTab-m of the mzTab-M " + line()
             + " engine (" + WebappCopiesTest.class.getResource(resource) + ")";
