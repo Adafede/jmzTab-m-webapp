@@ -51,9 +51,9 @@
   "level" : "Error",
   "keyword" : "OptionalCVParamColumn",
   "category" : "Format",
-  "message" : "Optional CV parameter column headers \"{0}\" format is not correct.",
-  "cause" : "Optional column headers MUST start with the prefix \"opt_\". Column names MUST only contain the following characters: 'A'-'Z', 'a'-'z', '0'-'9', '_', '-', '[', ']', and ':'. CV parameter accessions MAY be used for optional columns following the format: opt_cv_{accession}_{parameter name}. {parameter_name} can not set to 'null'. Spaces within the parameter's name MUST be replaced by '_'.  This is an optional column, and MAY be added at the right of the table.",
-  "fix" : "Rename the optional column \"{0}\" so that it starts with \"opt_\" and uses only letters, digits and the characters _ - [ ] and :. For a CV term use opt_cv_ followed by the accession and the name, with spaces in the name replaced by \"_\"."
+  "message" : "Optional column header \"{0}\" is not in the format opt_<identifier>_<name> or opt_<identifier>_cv_<accession>_<parameter name>.",
+  "cause" : "Optional column headers MUST start with the prefix \"opt_\", followed by the identifier of the object they reference, assay[n], study_variable[n], ms_run[n] or \"global\" (if the value relates to all replicates), and \"_\". Column names MUST only contain the following characters: 'A'-'Z', 'a'-'z', '0'-'9', '_', '-', '[', ']' and ':'; a \".\" is reported separately as a warning (Warn-1053). CV parameter accessions MAY be used for optional columns following the format opt_{identifier}_cv_{accession}_{parameter name}, e.g. opt_ms_run[1]_cv_MS:1002476_ion_mobility_drift_time; the parameter name is required, and spaces within it MUST be replaced by '_'.",
+  "fix" : "Rename the optional column \"{0}\" to opt_<identifier>_<name>, where <identifier> is global, assay[n], study_variable[n] or ms_run[n] and the name uses only letters, digits and the characters _ - [ ] and :. For a CV parameter use opt_<identifier>_cv_<accession>_<parameter name>, e.g. opt_global_cv_MS:1002954_collisional_cross_sectional_area, with spaces in the name replaced by \"_\"."
 }, {
   "code" : 1008,
   "level" : "Error",
@@ -476,7 +476,7 @@
   "keyword" : "NotNULL",
   "category" : "Logical",
   "message" : "Column \"{0}\" field value does not allow a \"null\" value.",
-  "cause" : "Some field values disallow a \"null\" or empty value. In general, \"null\" values SHOULD not be given within any column of a \"Complete\" file, only to indicate that values were truly absent.",
+  "cause" : "This field is not nullable. In the table sections there MUST NOT be any empty cells, and \"null\", which marks a value that is not available, is only allowed in the columns and fields that the specification marks as nullable.",
   "fix" : "Replace \"null\" in column \"{0}\" with a value; this column must not be null."
 }, {
   "code" : 2002,
@@ -635,9 +635,9 @@
   "level" : "Warn",
   "keyword" : "SpectraRef",
   "category" : "Logical",
-  "message" : "Column \"{0}\" value \"{1}\", \"{2}\" is \"null\". The use of \"null\" is allowed here however its use is discouraged.",
-  "cause" : "If \"spectra_ref\" is present, the element \"ms_run[1-n]-location\" MUST be reported in the metadata section. Please check table 1 in the specification document.",
-  "fix" : "Define \"{2}\" in the metadata section, or remove the spectra reference from column \"{0}\"."
+  "message" : "Column \"{0}\" value \"{1}\" references an MS run whose \"{2}\" is \"null\", so the spectrum cannot be located.",
+  "cause" : "The MS run of a spectra_ref, ms_run[n], MUST be defined in the metadata section. If the location of its file is unknown, ms_run[n]-location MUST be \"null\", so a reference to an MS run with a \"null\" location is valid; only the spectrum cannot be looked up in a file. This message is no longer reported.",
+  "fix" : "If the location of the MS run is known, give it in \"{2}\", so that the spectra references in column \"{0}\" can be resolved; otherwise no action is needed."
 }, {
   "code" : 2022,
   "level" : "Warn",
@@ -651,9 +651,9 @@
   "level" : "Warn",
   "keyword" : "MsRunLocation",
   "category" : "Logical",
-  "message" : "DEPRECATED: \"{0}\" should be defined when assays are reported in the metadata section or if a PSM section is present in the file.",
-  "cause" : "DEPRECATED: If assays are reported or if a PSM section is present in the file, these attributes are MANDATORY, since back references to the MS run MUST be provided in certain sections. If the actual location of the MS run is unknown, a place holder value SHOULD be inserted.",
-  "fix" : "Define \"{0}\" in the metadata section; if the actual location is unknown, enter a placeholder value."
+  "message" : "DEPRECATED: \"{0}\" should be defined for every MS run in the metadata section.",
+  "cause" : "DEPRECATED: ms_run[n]-location is mandatory for every MS run, since the MS run is referenced elsewhere in the file. If the actual location of the MS run is unknown, \"null\" MUST be used.",
+  "fix" : "Define \"{0}\" in the metadata section; if the location of the MS run is unknown, write \"null\"."
 }, {
   "code" : 2024,
   "level" : "Error",

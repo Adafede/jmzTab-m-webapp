@@ -258,7 +258,7 @@
         },
         "required" : [ "column_name", "param" ],
         "type" : "object",
-        "x-mztab-example" : "COM\tcolunit for optional small molecule summary column with the name 'opt_global_cv_MS:MS:1002954_collisional_cross_sectional_area'\nMTD\tcolunit-small_molecule\topt_global_cv_MS:MS:1002954_collisional_cross_sectional_area=[UO,UO:00003241, square angstrom,]\n"
+        "x-mztab-example" : "COM\tcolunit for optional small molecule summary column with the name 'opt_global_cv_MS:1002954_collisional_cross_sectional_area'\nMTD\tcolunit-small_molecule\topt_global_cv_MS:1002954_collisional_cross_sectional_area=[UO, UO:0000324, square angstrom, ]\n"
       },
       "Comment_2_0" : {
         "description" : "Comment lines can be placed anywhere in an mzTab file. These lines must start with the three-letter code COM and are ignored by most parsers. Empty lines can also occur anywhere in an mzTab file and are ignored.\n",
@@ -1415,7 +1415,7 @@
               "$ref" : "#/components/schemas/ColumnParameterMapping_2_1"
             },
             "type" : "array",
-            "x-mztab-example" : "COM\tcolunit for optional small molecule summary column with the name 'opt_global_cv_MS:MS:1002954_collisional_cross_sectional_area'\nMTD\tcolunit-small_molecule\topt_global_cv_MS:MS:1002954_collisional_cross_sectional_area=[UO,UO:00003241, square angstrom,]\n"
+            "x-mztab-example" : "COM\tcolunit for optional small molecule summary column with the name 'opt_global_cv_MS:1002954_collisional_cross_sectional_area'\nMTD\tcolunit-small_molecule\topt_global_cv_MS:1002954_collisional_cross_sectional_area=[UO, UO:0000324, square angstrom, ]\n"
           },
           "colunit-small_molecule_evidence" : {
             "default" : [ ],
@@ -1433,7 +1433,7 @@
               "$ref" : "#/components/schemas/ColumnParameterMapping_2_1"
             },
             "type" : "array",
-            "x-mztab-example" : "COM\tcolunit for optional small molecule feature column with the name 'opt_ms_run[1]_cv_MS:MS:1002476_ion_mobility_drift_time' referencing ms_run[1]\nMTD\tcolunit-small_molecule_feature\topt_ms_run[1]_cv_MS:MS:1002476_ion_mobility_drift_time=[UO,UO:0000031, minute,]\n"
+            "x-mztab-example" : "COM\tcolunit for optional small molecule feature column with the name 'opt_ms_run[1]_cv_MS:1002476_ion_mobility_drift_time' referencing ms_run[1]\nMTD\tcolunit-small_molecule_feature\topt_ms_run[1]_cv_MS:1002476_ion_mobility_drift_time=[UO,UO:0000031, minute,]\n"
           },
           "contact" : {
             "default" : [ ],
@@ -1537,7 +1537,7 @@
             "description" : "The version of the mzTab file. The suffix MUST be \"-M\" for mzTab for metabolomics (mzTab-M).\n",
             "pattern" : "^\\d{1}\\.\\d{1}\\.\\d{1}-[A-Z]{1}$",
             "type" : "string",
-            "x-mztab-example" : "MTD\tmzTab-version\t2.0.0-M\nMTD\tmzTab-version\t2.0.1-M\n"
+            "x-mztab-example" : "MTD\tmzTab-version\t2.1.0-M\n"
           },
           "prefix" : {
             "default" : "MTD",
@@ -1610,7 +1610,7 @@
               "$ref" : "#/components/schemas/StudyVariable_2_1"
             },
             "type" : "array",
-            "x-mztab-example" : "MTD\tstudy_variable[1]\tcontrol\nMTD\tstudy_variable[1]-assay_refs\tassay[1]| assay[2]| assay[3]\nMTD\tstudy_variable-average_function\t[MS, MS:1002883, median, ]\nMTD\tstudy_variable-variation_function\t[MS, MS:1002885, standard error, ]\nMTD\tstudy_variable[1]-description\tGroup B (spike-in 0.74 fmol/uL)\nMTD\tstudy_variable[2]\t1 minute\n"
+            "x-mztab-example" : "MTD\tstudy_variable[1]\tcontrol\nMTD\tstudy_variable[1]-assay_refs\tassay[1]| assay[2]| assay[3]\nMTD\tstudy_variable[1]-average_function\t[MS, MS:1002883, median, ]\nMTD\tstudy_variable[1]-variation_function\t[MS, MS:1002885, standard error, ]\nMTD\tstudy_variable[1]-description\tGroup B (spike-in 0.74 fmol/uL)\nMTD\tstudy_variable[2]\t1 minute\n"
           },
           "study_variable_group" : {
             "default" : [ ],
@@ -1638,7 +1638,7 @@
         },
         "required" : [ "assay", "cv", "ms_run", "mzTab-ID", "mzTab-version", "prefix", "software", "study_variable", "study_variable_group" ],
         "type" : "object",
-        "x-mztab-example" : "MTD\tmzTab-version\t2.0.0-M\nMTD\tmzTab-ID\tMTBL1234\nMTD\ttitle\tEffects of Rapamycin on metabolite profile\n...\n"
+        "x-mztab-example" : "MTD\tmzTab-version\t2.1.0-M\nMTD\tmzTab-ID\tMTBL1234\nMTD\tmzTab-profile\tM+S+F+E\nMTD\ttitle\tEffects of Rapamycin on metabolite profile\n...\n"
       },
       "MoveRow" : {
         "allOf" : [ {
@@ -1914,7 +1914,7 @@
         "x-mztab-example" : "SMH\tSML_ID\t…\topt_assay[1]_my_value\t…\topt_global_another_value\nSML\t1\t…\tMy value\t…\tsome other value\n"
       },
       "OptColumnMapping_2_1" : {
-        "description" : "Additional columns can be added to the end of the small molecule table. These column headers MUST start with the prefix “opt_” followed by the {identifier} of the object they reference: assay, study variable, MS run or “global” (if the value relates to all replicates). Column names MUST only contain the following characters: ‘A’-‘Z’, ‘a’-‘z’, ‘0’-‘9’, ‘’, ‘-’, ‘[’, ‘]’, and ‘:’. CV parameter accessions MAY be used for optional columns following the format: opt{identifier}_cv_{accession}_\\{parameter name}. Spaces within the parameter’s name MUST be replaced by ‘_’.\n",
+        "description" : "Additional columns can be added to the end of the small molecule table. These column headers MUST start with the prefix “opt_” followed by the {identifier} of the object they reference: assay, study variable, MS run or “global” (if the value relates to all replicates). Column names MUST only contain the following characters: ‘A’-‘Z’, ‘a’-‘z’, ‘0’-‘9’, ‘_’, ‘-’, ‘[’, ‘]’, and ‘:’. CV parameter accessions MAY be used for optional columns following the format: opt_{identifier}_cv_{accession}_{parameter name}. Spaces within the parameter’s name MUST be replaced by ‘_’.\n",
         "properties" : {
           "identifier" : {
             "description" : "The fully qualified column name.",
@@ -2656,7 +2656,7 @@
           },
           "opt" : {
             "default" : [ ],
-            "description" : "Additional columns can be added to the end of the small molecule evidence table. These column headers MUST start with the prefix “opt_” followed by the {identifier} of the object they reference: assay, study variable, MS run or “global” (if the value relates to all replicates). Column names MUST only contain the following characters: ‘A’-‘Z’, ‘a’-‘z’, ‘0’-‘9’, ‘’, ‘-’, ‘[’, ‘]’, and ‘:’. CV parameter accessions MAY be used for optional columns following the format: opt{identifier}_cv_{accession}_\\{parameter name}. Spaces within the parameter’s name MUST be replaced by ‘_’.\n",
+            "description" : "Additional columns can be added to the end of the small molecule evidence table. These column headers MUST start with the prefix “opt_” followed by the {identifier} of the object they reference: assay, study variable, MS run or “global” (if the value relates to all replicates). Column names MUST only contain the following characters: ‘A’-‘Z’, ‘a’-‘z’, ‘0’-‘9’, ‘_’, ‘-’, ‘[’, ‘]’, and ‘:’. CV parameter accessions MAY be used for optional columns following the format: opt_{identifier}_cv_{accession}_{parameter name}. Spaces within the parameter’s name MUST be replaced by ‘_’.\n",
             "items" : {
               "$ref" : "#/components/schemas/OptColumnMapping_2_1"
             },
@@ -2876,7 +2876,7 @@
           },
           "opt" : {
             "default" : [ ],
-            "description" : "Additional columns can be added to the end of the small molecule feature table. These column headers MUST start with the prefix “opt_” followed by the {identifier} of the object they reference: assay, study variable, MS run or “global” (if the value relates to all replicates). Column names MUST only contain the following characters: ‘A’-‘Z’, ‘a’-‘z’, ‘0’-‘9’, ‘’, ‘-’, ‘[’, ‘]’, and ‘:’. CV parameter accessions MAY be used for optional columns following the format: opt{identifier}_cv_{accession}_\\{parameter name}. Spaces within the parameter’s name MUST be replaced by ‘_’.\n",
+            "description" : "Additional columns can be added to the end of the small molecule feature table. These column headers MUST start with the prefix “opt_” followed by the {identifier} of the object they reference: assay, study variable, MS run or “global” (if the value relates to all replicates). Column names MUST only contain the following characters: ‘A’-‘Z’, ‘a’-‘z’, ‘0’-‘9’, ‘_’, ‘-’, ‘[’, ‘]’, and ‘:’. CV parameter accessions MAY be used for optional columns following the format: opt_{identifier}_cv_{accession}_{parameter name}. Spaces within the parameter’s name MUST be replaced by ‘_’.\n",
             "items" : {
               "$ref" : "#/components/schemas/OptColumnMapping_2_1"
             },
@@ -3214,7 +3214,7 @@
           },
           "opt" : {
             "default" : [ ],
-            "description" : "Additional columns can be added to the end of the small molecule table. These column headers MUST start with the prefix “opt_” followed by the {identifier} of the object they reference: assay, study variable, MS run or “global” (if the value relates to all replicates). Column names MUST only contain the following characters: ‘A’-‘Z’, ‘a’-‘z’, ‘0’-‘9’, ‘’, ‘-’, ‘[’, ‘]’, and ‘:’. CV parameter accessions MAY be used for optional columns following the format: opt{identifier}_cv_{accession}_\\{parameter name}. Spaces within the parameter’s name MUST be replaced by ‘_’.\n",
+            "description" : "Additional columns can be added to the end of the small molecule table. These column headers MUST start with the prefix “opt_” followed by the {identifier} of the object they reference: assay, study variable, MS run or “global” (if the value relates to all replicates). Column names MUST only contain the following characters: ‘A’-‘Z’, ‘a’-‘z’, ‘0’-‘9’, ‘_’, ‘-’, ‘[’, ‘]’, and ‘:’. CV parameter accessions MAY be used for optional columns following the format: opt_{identifier}_cv_{accession}_{parameter name}. Spaces within the parameter’s name MUST be replaced by ‘_’.\n",
             "items" : {
               "$ref" : "#/components/schemas/OptColumnMapping_2_1"
             },
@@ -3583,7 +3583,7 @@
         },
         "required" : [ "id", "name" ],
         "type" : "object",
-        "x-mztab-example" : "MTD\tstudy_variable[1]\tcontrol\nMTD\tstudy_variable[1]-assay_refs\tassay[1]| assay[2]| assay[3]\nMTD\tstudy_variable-average_function\t[MS, MS:1002883, median, ]\nMTD\tstudy_variable-variation_function\t[MS, MS:1002885, standard error, ]\nMTD\tstudy_variable[1]-ms_run_refs\tms_run[1]| ms_run[2]\nMTD\tstudy_variable[1]-description\tGroup B (spike-in 0.74 fmol/uL)\nMTD\tstudy_variable[2]\t1 minute 0.5mg rapamycin\n",
+        "x-mztab-example" : "MTD\tstudy_variable[1]\tcontrol\nMTD\tstudy_variable[1]-assay_refs\tassay[1]| assay[2]| assay[3]\nMTD\tstudy_variable[1]-average_function\t[MS, MS:1002883, median, ]\nMTD\tstudy_variable[1]-variation_function\t[MS, MS:1002885, standard error, ]\nMTD\tstudy_variable[1]-ms_run_refs\tms_run[1]| ms_run[2]\nMTD\tstudy_variable[1]-description\tGroup B (spike-in 0.74 fmol/uL)\nMTD\tstudy_variable[2]\t1 minute 0.5mg rapamycin\n",
         "x-mztab-serialize-by-id" : "true"
       },
       "Suggestion" : {
