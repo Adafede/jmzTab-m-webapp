@@ -43,23 +43,8 @@ jobs:
       with:
         fetch-depth: 0
         lfs: 'true'
-    - name: Set up JDK 25
-      uses: actions/setup-java@v6
-      with:
-        java-version: '25'
-        distribution: 'temurin'
-        # keeps ~/.m2/repository between runs, so a run every three hours does not fetch every
-        # dependency from Maven Central again; -U still fetches the newest jmzTab-m snapshot
-        cache: 'maven'
-    - name: Cache the Maven distribution of the wrapper
-      uses: actions/cache@v6
-      with:
-        path: ~/.m2/wrapper
-        key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
-    - name: Setup Maven settings.xml
-      uses: whelk-io/maven-settings-xml-action@v22
-      with:
-        servers: '[{ "id": "lifstools-jfrog", "username": "${env.ARTIFACTORY_USERNAME_REF}", "password": "${env.ARTIFACTORY_TOKEN_REF}" }]'
+    - name: Set up JDK 25 and Maven
+      uses: ./.github/actions/setup-maven
     - name: Start from the open sync pull request, or from master
       id: start
       env:
@@ -79,15 +64,6 @@ jobs:
         else
           git switch -C "$BRANCH" origin/master
         fi
-    # Maven Central answers bursts of downloads with HTTP 429; on a cache miss, retry the wrapper's
-    # download of Maven with a backoff instead of failing the run.
-    - name: Download Maven
-      run: |
-        for wait in 30 60 120 0; do
-          ./mvnw -B -v && exit 0
-          [ "$wait" -gt 0 ] && { echo "Maven download failed; retrying in ${wait}s"; sleep "$wait"; }
-        done
-        exit 1
     - name: Update the copies from the newest jmzTab-m snapshot
       env:
         USERNAME: ${{ github.actor }}
