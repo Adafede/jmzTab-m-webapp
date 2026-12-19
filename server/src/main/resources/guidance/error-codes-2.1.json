@@ -1462,4 +1462,12 @@
   "message" : "Some {0} terms are not in {1} (used instead of {2}); they were looked up in the latest release, {3}: {4}.",
   "cause" : "A forced run checks the terms of a vocabulary whose declared release cannot be had against another release. Terms that release does not contain are looked up in the latest release, which as a rule still holds every term of the earlier ones, as vocabularies such as PSI-MS mark a retired term obsolete instead of removing it. These terms are therefore checked against a release that neither the file declares nor the other terms were checked against.",
   "fix" : "Declare a release of {0} that has these terms in the cv entry of the metadata section, e.g. {3}, so that all terms are checked against one release."
+}, {
+  "code" : 3026,
+  "level" : "Warn",
+  "keyword" : "CvTermNotRepeatable",
+  "category" : "CrossCheck",
+  "message" : "The cv term \"{0}\" or its children may be reported only once for \"{1}\", but {2} parameters were reported: \"{3}\". Allowed terms are defined in {4}.",
+  "cause" : "The mapping rule marks the cv term as not repeatable (isRepeatable=\"false\"): within one element of the rule's scope, at most one parameter may be the term or, if the rule allows its children, one of them. The specification itself sets no such limit, so this is at most a warning; fields that the specification defines as lists, e.g. sample[n]-species[n], are not checked.",
+  "fix" : "Keep only one of the terms {3} on {element}. Allowed: {allowed}."
 } ]
